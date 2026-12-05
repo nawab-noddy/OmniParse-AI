@@ -48,3 +48,9 @@
 
 04/12/2026
 complete the `document_tasks.py`.
+
+05/12/2026
+
+add some more bugs even prev one is not working
+make some changes but still fcked.
+ I have to run the docker and 2 terminal check gemini and read it

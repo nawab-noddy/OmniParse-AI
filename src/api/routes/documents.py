@@ -1,17 +1,20 @@
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+
 from src.api.schemas import DocumentUploadResponse
 from src.core.database import get_db
 from src.models.document import Document, DocumentStatus
 from src.services.storage import StorageLocalService
+from src.tasks.document_tasks import process_document_task
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 storage_service = StorageLocalService()
 
+
 @router.post(
     "/upload",
-    response_model = DocumentUploadResponse,
+    response_model=DocumentUploadResponse,
     status_code=status.HTTP_201_CREATED,
 )
 def upload_document(
@@ -21,8 +24,9 @@ def upload_document(
     if not file.filename:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Filename is missing"
+            detail="Filename is missing",
         )
+
     storage_path, file_size, file_hash = storage_service.save_stream(
         file.file, file.filename
     )
@@ -45,4 +49,7 @@ def upload_document(
     db.add(doc)
     db.commit()
     db.refresh(doc)
+
+    # Enqueue background task only for newly created documents
+    process_document_task.delay(str(doc.id))
     return doc

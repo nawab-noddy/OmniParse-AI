@@ -5,7 +5,7 @@ celery_app = Celery(
     "omniparse_ai",
     broker=settings.REDIS_URL,
     backend=settings.REDIS_URL,
-    include=["src.tasks.document_task"]
+    include=["src.tasks.document_tasks"]
 )
 
 celery_app.conf.update(
